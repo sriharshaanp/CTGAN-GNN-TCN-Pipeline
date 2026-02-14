@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "CTGAN–GNN–TCN Fraud Detection: Leakage-Safe Augmentation + Sequence Modeling"
+version: 0.1.0
+date-released: 2026-02-14
+
+authors:
+  - family-names: "Anand Pushkala"
+    given-names: "Sri Harsha"
+    email: "sri.harsha132@gmail.com"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+
+repository-code: "https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>"
+url: "https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>"
+license: "MIT"
+
+keywords:
+  - fraud detection
+  - synthetic data
+  - ctgan
+  - graph neural networks
+  - temporal convolutional networks
+  - leakage prevention
+  - calibration
+  - low-fpr detection
+
+abstract: >
+  Reproducible code scaffold for a leakage-safe fraud detection pipeline using CTGAN-based
+  minority synthesis with validity and motif plausibility filters, structure-aligned assignment
+  to entities/timestamps (training-only), and a temporal model (TCN). Includes time-based splits,
+  feature processing, evaluation metrics (AUPRC/AUROC, Recall@FPR, ECE, Brier), and stress tests
+  (feature masking, noise). The repository is designed for extension to hetero-GNN pretraining.
