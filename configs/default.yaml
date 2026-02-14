@@ -1,0 +1,119 @@
+run:
+  seed: 42
+  run_name: "ctgan_gnn_tcn"
+  output_dir: "artifacts"
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  synth_dir: "data/synth"
+  id_cols_for_entities:
+    - "card1"
+    - "card2"
+    - "card3"
+    - "card5"
+    - "addr1"
+    - "addr2"
+    - "P_emaildomain"
+    - "R_emaildomain"
+    - "DeviceType"
+    - "DeviceInfo"
+  time_col: "TransactionDT"
+  label_col: "isFraud"
+  amount_col: "TransactionAmt"
+  group_col_for_sequences: "card1"   # sequence index
+  max_oov_rate: 0.20
+
+split:
+  # Default split ratios by time order (train earliest -> test latest)
+  train_frac: 0.70
+  val_frac: 0.15
+  test_frac: 0.15
+
+features:
+  # Columns excluded from modeling (kept for IDs / alignment)
+  drop_cols:
+    - "TransactionID"
+  categorical_min_freq: 50
+  one_hot_categoricals: false
+  numeric_scaler: "robust"   # robust|standard
+
+ctgan:
+  enabled: true
+  model_path: "data/synth/ctgan_model.pkl"
+  # Conditioning columns are created during preprocessing
+  condition_cols:
+    - "ctx_amt_bin"
+    - "ctx_hour"
+    - "ctx_dow"
+    - "ctx_devtype"
+  # Train CTGAN on fraud-only or full? default full with label conditioning
+  train_on_full: true
+  epochs: 200
+  batch_size: 500
+  embedding_dim: 128
+  generator_dim: [256, 256]
+  discriminator_dim: [256, 256]
+  verbose: true
+
+augmentation:
+  enabled: true
+  target_fraud_multiplier: 2.0   # generate additional fraud ~= multiplier * (#fraud train)
+  # Motif plausibility thresholds
+  motif:
+    key_pairs:
+      - ["card1", "addr1"]
+      - ["card1", "P_emaildomain"]
+      - ["DeviceInfo", "P_emaildomain"]
+    min_pair_count: 15
+  # Timestamp assignment
+  assign:
+    jitter_seconds: 600
+    per_entity_time_model: "empirical"  # empirical|poisson
+  # Validity constraints
+  validity:
+    max_amt_multiplier: 6.0
+    non_negative_amt: true
+
+graph:
+  use_hetero: true
+  # Build identifier nodes for each listed entity column
+  entity_cols: ${data.id_cols_for_entities}
+  # Edge dropout stress
+  edge_dropout_p: 0.15
+
+sequence:
+  window: 20
+  stride: 1
+  min_len: 5
+
+model:
+  gnn:
+    hidden_dim: 128
+    out_dim: 128
+    num_layers: 2
+    dropout: 0.2
+  tcn:
+    channels: [128, 128, 128]
+    kernel_size: 3
+    dropout: 0.2
+  head:
+    hidden_dim: 128
+    dropout: 0.2
+
+train:
+  device: "cuda"    # cuda|cpu
+  gnn:
+    epochs: 8
+    lr: 1.0e-3
+    weight_decay: 1.0e-4
+    batch_size: 4096
+  tcn:
+    epochs: 8
+    lr: 1.0e-3
+    weight_decay: 1.0e-4
+    batch_size: 256
+
+eval:
+  fpr_points: [0.001, 0.005, 0.01]
+  calibration_bins: 15

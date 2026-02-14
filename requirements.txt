@@ -1,0 +1,22 @@
+# Core
+numpy>=1.24
+pandas>=2.0
+pyarrow>=14.0
+scikit-learn>=1.4
+tqdm>=4.66
+pyyaml>=6.0
+rich>=13.7
+
+# Modeling
+torch>=2.2
+# torch-geometric: install per official instructions (wheel depends on torch+cuda)
+# torch_geometric
+# torch_scatter
+# torch_sparse
+# pyg_lib
+
+# CTGAN (SDV)
+sdv>=1.12
+
+# Calibration / metrics helpers
+scipy>=1.11
